@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use App\Notifications\Channels\BrevoMailChannel;
+use App\Notifications\Channel\BrevoMailChannel;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
