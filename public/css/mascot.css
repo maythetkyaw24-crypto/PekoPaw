@@ -1,0 +1,60 @@
+/* =====================================================================
+   Peko Paw v6.1 – "Peko", the chibi cat mascot (used with public/js/mascot.js)
+   .hero-cat        big cat in the Home hero
+   .peko-cat-mini   small cat peeking from the bottom-right corner of the other customer pages
+   ===================================================================== */
+.peko-cat{position:relative;display:block;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;pointer-events:none}
+.peko-cat .k-svg{display:block;width:100%;height:auto;overflow:visible}
+.peko-cat .k-all{pointer-events:visiblePainted;cursor:pointer}
+
+/* speech bubble, sleepy z's, hearts */
+.k-bubble{position:absolute;z-index:3;padding:7px 15px;border-radius:999px;background:#fff;color:#4F6B1E;white-space:nowrap;pointer-events:none;
+  font:800 15px/1.2 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 12px 24px -12px rgba(53,54,40,.45),0 0 0 1px #E3E9CF;
+  opacity:0;scale:.6;transition:opacity .18s ease,scale .35s cubic-bezier(.34,1.56,.64,1)}
+.k-bubble::after{content:"";position:absolute;bottom:-7px;width:14px;height:14px;background:#fff;border-radius:3px;rotate:45deg;box-shadow:3px 3px 0 -2px #E3E9CF}
+.k-bubble.show{opacity:1;scale:1}
+.k-zzz{position:absolute;z-index:3;width:40px;height:50px;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.k-zzz.show{opacity:1}
+.k-zzz i{position:absolute;left:0;bottom:0;font:800 18px 'Plus Jakarta Sans',system-ui,sans-serif;font-style:normal;color:#6E8E2A;opacity:0;animation:kZ 2.4s ease-in-out infinite}
+.k-zzz i:nth-child(2){left:12px;font-size:15px;animation-delay:.8s}
+.k-zzz i:nth-child(3){left:22px;font-size:12px;animation-delay:1.6s}
+.k-heart{position:absolute;z-index:3;width:24px;height:24px;pointer-events:none;animation:kUp 1.15s ease-out forwards}
+.k-heart.big{width:32px;height:32px}
+.k-heart svg{display:block;width:100%;height:100%;fill:currentColor}
+@keyframes kUp{0%{opacity:0;transform:translateY(0) scale(.4)}20%{opacity:1;transform:translateY(-14px) scale(1.1)}100%{opacity:0;transform:translateY(-72px) scale(.9)}}
+@keyframes kZ{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(16px,-40px)}}
+
+/* ---------- Home hero ---------- */
+.hero-art .hero-cat{position:absolute;left:50%;top:50%;width:min(360px,72%);translate:-50% -50%;z-index:1}
+.hero-cat::before{content:"";position:absolute;left:50%;top:50%;width:92%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;z-index:-1;
+  background:radial-gradient(circle at 38% 32%,#FBFEF2 0%,#EAF7CB 52%,#D9F0A0 100%);box-shadow:inset 0 -24px 50px rgba(110,142,42,.14),0 30px 60px -40px rgba(78,102,28,.55)}
+.hero-cat .k-bubble{right:-2%;top:2%}
+.hero-cat .k-bubble::after{left:22px}
+.hero-cat .k-zzz{right:18%;top:12%}
+.hero-art .float{z-index:2}
+
+/* ---------- small corner cat ---------- */
+.peko-cat-mini{position:fixed;right:16px;bottom:0;z-index:850;width:112px;transition:translate .45s cubic-bezier(.34,1.56,.64,1)}
+.peko-cat-mini:hover{translate:0 -6px}
+.peko-cat-mini .k-bubble{right:78%;top:-6px}
+.peko-cat-mini .k-bubble::after{right:12px}
+.peko-cat-mini .k-zzz{right:6%;top:-30px}
+.peko-cat-mini .k-heart{width:18px;height:18px}
+@media (prefers-reduced-motion:no-preference){
+  .peko-cat-mini{animation:kPeek .9s cubic-bezier(.34,1.56,.64,1) 1.1s backwards}
+}
+@keyframes kPeek{from{translate:0 110%}}
+/* keep the back-to-top button and the pop-up messages clear of the cat */
+body.has-peko-cat .back-top{bottom:128px}
+body.has-peko-cat .toasts{bottom:126px}
+@media (max-width:640px){
+  .peko-cat-mini{width:82px;right:8px}
+  body.has-peko-cat .back-top{bottom:98px;right:14px}
+  body.has-peko-cat .toasts,body.has-peko-cat .rt-toasts{bottom:96px}
+}
+@media print{.peko-cat-mini{display:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .k-zzz i,.k-heart{animation:none}
+  .peko-cat-mini{transition:none}
+}

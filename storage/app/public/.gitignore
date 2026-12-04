@@ -1,0 +1,7 @@
+*
+!.gitignore
+!payment-qr/
+!payment-qr/kbzpay.png
+!payment-qr/wavepay.png
+!payment-qr/ayapay.png
+!payment-qr/bank-transfer.png

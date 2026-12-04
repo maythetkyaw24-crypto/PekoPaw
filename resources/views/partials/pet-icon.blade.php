@@ -1,0 +1,6 @@
+{{-- v6: little dog / cat face used inside .pet-avatar instead of the pet's first letter. @include('partials.pet-icon', ['cat' => true|false]) --}}
+@if (! empty($cat))
+<svg class="pet-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11V5.3c0-.6.7-.9 1.1-.5L9 7.6c1-.3 2-.4 3-.4s2 .1 3 .4l2.9-2.8c.4-.4 1.1-.1 1.1.5V11c0 4.4-3.1 8-7 8s-7-3.6-7-8z"/><circle cx="9.5" cy="12" r=".95" fill="currentColor" stroke="none"/><circle cx="14.5" cy="12" r=".95" fill="currentColor" stroke="none"/><path d="M11.2 14.5h1.6l-.8.9z" fill="currentColor"/><path d="M2.5 13.6l3 .4M2.5 16.2l3-.5M21.5 13.6l-3 .4M21.5 16.2l-3-.5"/></svg>
+@else
+<svg class="pet-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.6C7 6.6 9.2 5 12 5s5 1.6 5 4.6V14a5 5 0 0 1-10 0z"/><path d="M7.2 8.4 4.6 7.2c-.9-.4-1.8.5-1.5 1.4l1.3 4c.3.9 1.6 1 2 .1l.8-1.6"/><path d="m16.8 8.4 2.6-1.2c.9-.4 1.8.5 1.5 1.4l-1.3 4c-.3.9-1.6 1-2 .1l-.8-1.6"/><circle cx="10" cy="11.2" r=".95" fill="currentColor" stroke="none"/><circle cx="14" cy="11.2" r=".95" fill="currentColor" stroke="none"/><path d="M11 14.1h2l-1 1.1z" fill="currentColor"/><path d="M10.6 16.8c.8.6 2 .6 2.8 0"/></svg>
+@endif

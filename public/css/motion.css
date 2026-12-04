@@ -1,0 +1,175 @@
+/* =====================================================================
+   Peko Paw v5 – motion & micro-interactions
+   Loaded on every page: customer website (peko.css), admin panel (app.css + admin.css) and sign-in pages.
+   Everything here is decoration: the site works the same without it, and "reduce motion" turns it off.
+   ===================================================================== */
+:root{
+  --pp-ease:cubic-bezier(.22,1,.36,1);
+  --pp-spring:cubic-bezier(.34,1.56,.64,1);
+  --pp-green:#6E8E2A; --pp-green-d:#4E661C; --pp-lime:#D5EF91; --pp-lime-2:#C2D87E; --pp-ink:#14150F;
+}
+
+/* ---------- 1. page transitions ----------
+   Chrome / Edge / Safari 18: a soft cross-fade between pages (View Transitions). The header and the admin
+   sidebar stay still while the page content changes. Other browsers: the content fades in on load. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root){animation:ppPageOut .16s ease-in both}
+  ::view-transition-new(root){animation:ppPageIn .42s var(--pp-ease) both}
+  ::view-transition-old(pp-header),::view-transition-new(pp-header),
+  ::view-transition-old(pp-sidebar),::view-transition-new(pp-sidebar){animation-duration:.18s}
+  .site-header{view-transition-name:pp-header}
+  .admin .sidebar{view-transition-name:pp-sidebar}
+  @supports not (view-transition-name:none){
+    main,.admin-main,.au-wrap{animation:ppPageIn .5s var(--pp-ease) backwards}
+  }
+}
+@keyframes ppPageOut{to{opacity:0;transform:translateY(-8px)}}
+@keyframes ppPageIn{from{opacity:0;transform:translateY(12px)}}
+
+/* ---------- 2. buttons: lift, press, arrow nudge, ripple, busy spinner ---------- */
+.btn,.pill-btn,.icon-btn,.round-btn,.rp-btn,.tk-btn,.chips a,.shop-cats a,.bb-tabs button,.pagination a{
+  transition:transform .22s var(--pp-spring),box-shadow .25s ease,background-color .2s ease,color .2s ease,border-color .2s ease}
+.btn{position:relative}
+.btn:not([disabled]):not(.is-loading):hover{transform:translateY(-2px)}
+.btn:not([disabled]):active,.pill-btn:active,.icon-btn:active,.round-btn:active,.chips a:active,.shop-cats a:active,.bb-tabs button:active{transform:scale(.95)}
+.pill-btn:hover,.icon-btn:hover{transform:translateY(-1px)}
+.btn .arrow{display:inline-block;transition:transform .3s var(--pp-ease)}
+.btn:hover .arrow{transform:translateX(4px)}
+.pp-ripple-wrap{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.pp-ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:ppRipple .65s var(--pp-ease) forwards}
+@keyframes ppRipple{to{transform:scale(1);opacity:0}}
+.btn.pp-busy{pointer-events:none}
+.btn.pp-busy::before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ppSpin .7s linear infinite;flex:none}
+@keyframes ppSpin{to{transform:rotate(1turn)}}
+
+/* ---------- 3. header: sliding hover pill, menus, cart icon, ringing bell ---------- */
+.nav{position:relative}
+.nav a{position:relative;z-index:1;transition:color .2s,background-color .2s}
+.nav-glider{position:absolute;z-index:0;left:0;top:0;border-radius:999px;background:#EEF6DA;opacity:0;pointer-events:none;
+  transition:transform .35s var(--pp-ease),width .35s var(--pp-ease),height .35s var(--pp-ease),opacity .2s}
+.nav-glider.on{opacity:1}
+.nav.has-glider a:not(.active):hover{background:transparent}
+
+details.user-menu[open] > .menu,details.bell[open] > .bell-menu{animation:ppMenuIn .22s var(--pp-ease)}
+@keyframes ppMenuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.user-menu .menu a,.user-menu .menu button,.notif-item{transition:background-color .15s,padding-left .2s var(--pp-ease)}
+.user-menu .menu a:hover{padding-left:16px}
+
+.cart-btn svg{transition:transform .3s var(--pp-spring)}
+.cart-btn:hover svg{transform:rotate(-8deg) scale(1.08)}
+.cart-btn.pp-gulp{animation:ppGulp .55s var(--pp-spring)}
+@keyframes ppGulp{0%{transform:scale(1)}30%{transform:scale(1.22) rotate(-6deg)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+
+/* bell wiggles every few seconds while something is unread (customer + admin) */
+.has-unread > svg{transform-origin:50% 3px;animation:ppBell 4.2s ease-in-out infinite}
+.has-unread .count,.has-unread .dot{animation:ppBadgePulse 2.4s ease-out infinite}
+details[open] > .has-unread > svg{animation:none}
+.has-unread.pp-ring-now > svg{animation:ppBellNow .9s ease-in-out 2}
+@keyframes ppBell{0%,62%,100%{transform:rotate(0)}66%{transform:rotate(16deg)}70%{transform:rotate(-14deg)}74%{transform:rotate(10deg)}78%{transform:rotate(-8deg)}82%{transform:rotate(4deg)}86%{transform:rotate(0)}}
+@keyframes ppBellNow{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+@keyframes ppBadgePulse{0%{box-shadow:0 0 0 0 rgba(110,142,42,.55)}70%,100%{box-shadow:0 0 0 9px rgba(110,142,42,0)}}
+.admin .has-unread .dot{animation-name:ppBadgePulseRed}
+@keyframes ppBadgePulseRed{0%{box-shadow:0 0 0 0 rgba(162,50,26,.5)}70%,100%{box-shadow:0 0 0 9px rgba(162,50,26,0)}}
+
+/* ---------- 4. add to cart: the product flies into the cart ---------- */
+.pp-fly{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;border-radius:16px;object-fit:cover;background:#fff;
+  box-shadow:0 18px 36px -12px rgba(20,21,15,.45);will-change:transform,opacity}
+.pp-fly.pp-fly-dot{display:flex;align-items:center;justify-content:center;background:var(--pp-green);color:#fff;border-radius:50%}
+.pp-plus{position:fixed;z-index:9999;pointer-events:none;font:700 13px/1 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;background:var(--pp-green);
+  padding:4px 8px;border-radius:999px;animation:ppPlus .9s var(--pp-ease) forwards}
+@keyframes ppPlus{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1;transform:translate(-50%,-6px) scale(1)}100%{opacity:0;transform:translate(-50%,-34px)}}
+.add-btn.pp-added{background:linear-gradient(135deg,#7A9C30,#4E661C)!important;opacity:1!important;color:#fff!important}
+.add-btn.pp-added::before{content:"";width:14px;height:8px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-2px);animation:ppTick .35s var(--pp-spring)}
+@keyframes ppTick{from{transform:rotate(-45deg) scale(0)}}
+
+/* ---------- 5. cards, inputs, tables, toasts ---------- */
+.product-card .thumb img{transition:transform .5s var(--pp-ease)}
+.product-card:hover .thumb img{transform:scale(1.05)}
+.svc-card,.room-card,.db-kpi,.rp-kpi,.px-stat,.pmx-stat,.rh-stat,.ss-stat,.rp-card,.rp-type-stat,a.card,.choice{
+  transition:transform .3s var(--pp-ease),box-shadow .3s ease,border-color .2s ease}
+.svc-card:hover,.db-kpi:hover,.rp-kpi:hover,.px-stat:hover,.pmx-stat:hover,.rh-stat:hover,.ss-stat:hover,.rp-type-stat:hover,a.card:hover{
+  transform:translateY(-3px);box-shadow:0 16px 32px -18px rgba(53,54,40,.35)}
+.choice:hover{transform:translateY(-2px)}
+input,select,textarea{transition:border-color .2s ease,box-shadow .25s ease,background-color .2s ease}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,select:focus,textarea:focus{box-shadow:0 0 0 4px rgba(194,216,126,.35)}
+input[type=checkbox],input[type=radio]{transition:transform .2s var(--pp-spring)}
+input[type=checkbox]:active,input[type=radio]:active{transform:scale(.85)}
+tbody tr{transition:background-color .15s ease}
+.toast,.rt-toast{transition:transform .5s var(--pp-spring),opacity .25s ease!important;transform:translateY(16px) scale(.94)}
+.toast.in,.rt-toast.in{transform:none}
+.badge{transition:transform .2s var(--pp-spring)}
+.badge:hover{transform:scale(1.06)}
+
+/* admin sidebar: links slide a little and the icon nudges */
+.side-link{transition:background-color .2s ease,color .2s ease,padding-left .25s var(--pp-ease)}
+.side-link:not(.active):hover{padding-left:18px}
+.side-link svg{transition:transform .3s var(--pp-spring)}
+.side-link:hover svg{transform:scale(1.15) rotate(-6deg)}
+
+/* elements that come into view while scrolling (added by motion.js) */
+.pp-reveal{opacity:0;transform:translateY(18px)}
+.pp-reveal.pp-in{opacity:1;transform:none;transition:opacity .6s var(--pp-ease),transform .6s var(--pp-ease);transition-delay:var(--pp-d,0ms)}
+
+/* back-to-top: appears after scrolling, ring shows how far down the page you are */
+.back-top{opacity:0;transform:translateY(16px) scale(.8);pointer-events:none;transition:opacity .3s ease,transform .4s var(--pp-spring)}
+.back-top.show{opacity:1;transform:none;pointer-events:auto}
+.back-top::before{content:"";position:absolute;inset:-4px;border-radius:50%;
+  background:conic-gradient(var(--pp-lime) calc(var(--pp-p,0) * 1turn),rgba(110,142,42,.18) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
+.back-top:hover{transform:translateY(-3px)}
+
+/* ---------- 6. sign-in / register pages ---------- */
+.au-card{animation:ppCardIn .7s var(--pp-ease) backwards}
+.au-side > *{animation:ppRise .7s var(--pp-ease) backwards}
+.au-side > :nth-child(1){animation-delay:.15s}.au-side > :nth-child(2){animation-delay:.25s}.au-side > :nth-child(3){animation-delay:.35s}
+.au-main > *{animation:ppRise .6s var(--pp-ease) backwards}
+.au-main > :nth-child(1){animation-delay:.2s}.au-main > :nth-child(2){animation-delay:.27s}.au-main > :nth-child(3){animation-delay:.34s}
+.au-main > :nth-child(4){animation-delay:.41s}.au-main > :nth-child(n+5){animation-delay:.48s}
+.au-paw{animation:ppFloat 7s ease-in-out infinite}
+.au-paw:nth-child(2n){animation-duration:9s;animation-delay:-2s}
+.au-paw:nth-child(3n){animation-duration:11s;animation-delay:-4s}
+.au-logo img{transition:transform .5s var(--pp-spring)}
+.au-logo:hover img{transform:scale(1.04) rotate(-2deg)}
+.au-in-ic{transition:color .2s ease,transform .3s var(--pp-spring)}
+.au-in:focus-within .au-in-ic{transform:translateY(-50%) scale(1.15)}
+.au-pets span{transition:transform .3s var(--pp-spring)}
+.au-pets span:hover{transform:translateY(-4px) scale(1.12);z-index:2}
+@keyframes ppCardIn{from{opacity:0;transform:translateY(24px) scale(.98)}}
+@keyframes ppRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes ppFloat{0%,100%{translate:0 0}50%{translate:0 -16px}}
+
+/* ---------- 7. reduce motion: keep everything still ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .pp-reveal{opacity:1;transform:none}
+}
+
+/* ---------- v6 logo: says "hello" on hover; every ~8 s a soft wiggle after a light shine ---------- */
+@keyframes ppLogoIdle{0%,86%,100%{rotate:0deg;translate:0 0}89%{rotate:-4deg;translate:0 -3px}92.5%{rotate:3deg;translate:0 -1px}95.5%{rotate:-1.5deg;translate:0 0}}
+@keyframes ppHello{0%{rotate:0deg;translate:0 0}30%{rotate:-7deg;translate:0 -5px}55%{rotate:5deg;translate:0 -2px}78%{rotate:-2deg;translate:0 0}100%{rotate:0deg;translate:0 0}}
+@keyframes ppSheen{0%,76%{background-position:170% 0}86%,100%{background-position:-70% 0}}
+@keyframes ppLogoFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes ppPawPop{0%{opacity:0;scale:0}6%{opacity:.95;scale:1.15}10%{scale:1}30%{opacity:.9;translate:0 0}42%,100%{opacity:0;scale:.85;translate:0 -8px}}
+.logo-img,.side-brand .brand{position:relative}
+.logo-img:not(.logo-footer)::after,.side-brand .brand::after,.au-logo::after{content:"";position:absolute;pointer-events:none;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 62%) no-repeat;background-size:260% 100%;background-position:170% 0}
+.logo-img:not(.logo-footer)::after{inset:0;border-radius:12px}
+.side-brand .brand::after{left:0;top:50%;width:69px;height:46px;margin-top:-23px;border-radius:10px}
+.au-logo::after{inset:0;border-radius:24px}
+.au-pawpop{position:absolute;inset:0;pointer-events:none}
+.au-pawpop i{position:absolute;width:22px;height:22px;opacity:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%236E8E2A'%3E%3Cellipse cx='32' cy='42' rx='14' ry='12'/%3E%3Cellipse cx='14' cy='26' rx='6' ry='8'/%3E%3Cellipse cx='26' cy='15' rx='6' ry='8'/%3E%3Cellipse cx='38' cy='15' rx='6' ry='8'/%3E%3Cellipse cx='50' cy='26' rx='6' ry='8'/%3E%3C/svg%3E") center/contain no-repeat}
+.au-pawpop i:nth-child(1){left:-20px;top:-12px;rotate:-24deg}
+.au-pawpop i:nth-child(2){right:-22px;top:18%;rotate:18deg;width:18px;height:18px}
+.au-pawpop i:nth-child(3){right:-14px;bottom:-16px;rotate:32deg}
+.au-pawpop i:nth-child(4){left:-24px;bottom:22%;rotate:-12deg;width:17px;height:17px}
+@media (prefers-reduced-motion:no-preference){
+  .logo-img:not(.logo-footer) img,.brand-logo,.au-logo img{animation:ppLogoIdle 8s ease-in-out 2s infinite}
+  .logo-img:hover img,.side-brand .brand:hover .brand-logo,.au-logo:hover img{animation:ppHello .75s var(--pp-spring)}
+  .logo-img:not(.logo-footer)::after,.side-brand .brand::after,.au-logo::after{animation:ppSheen 8s ease-in-out 2s infinite}
+  .au-logo{animation:ppRise .7s var(--pp-ease) .15s backwards,ppLogoFloat 5s ease-in-out 1.2s infinite}
+  .au-pawpop i{animation:ppPawPop 6s ease-out infinite}
+  .au-pawpop i:nth-child(1){animation-delay:1.4s}.au-pawpop i:nth-child(2){animation-delay:2.9s}
+  .au-pawpop i:nth-child(3){animation-delay:4.4s}.au-pawpop i:nth-child(4){animation-delay:5.9s}
+}

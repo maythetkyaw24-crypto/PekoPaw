@@ -1,0 +1,172 @@
+/* =====================================================================
+   Peko Paw v5 – landing page only (home): animated background, paw cursor, hero motion,
+   scroll-triggered reveals, 3D shining spa cards and the infinite product slider.
+   ===================================================================== */
+@property --lp-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+
+/* ---------- paw cursor (mouse / trackpad only) ---------- */
+@media (hover:hover) and (pointer:fine){
+  body.is-landing{
+    cursor:url(../images/ui/paw-cursor.png) 9 9,auto;
+    cursor:-webkit-image-set(url(../images/ui/paw-cursor.png) 1x,url(../images/ui/paw-cursor@2x.png) 2x) 9 9,auto;
+    cursor:image-set(url(../images/ui/paw-cursor.png) 1x,url(../images/ui/paw-cursor@2x.png) 2x) 9 9,auto}
+  body.is-landing :is(a,button,summary,label,select,[role=button],.btn,.pill-btn,.round-btn,.icon-btn,[data-tilt],.lp-slide,.lp-dot,.qty button,.peko-cat .k-all){
+    cursor:url(../images/ui/paw-cursor-hover.png) 9 9,pointer;
+    cursor:-webkit-image-set(url(../images/ui/paw-cursor-hover.png) 1x,url(../images/ui/paw-cursor-hover@2x.png) 2x) 9 9,pointer;
+    cursor:image-set(url(../images/ui/paw-cursor-hover.png) 1x,url(../images/ui/paw-cursor-hover@2x.png) 2x) 9 9,pointer}
+  body.is-landing :is(input:not([type=checkbox]):not([type=radio]):not([type=submit]),textarea){cursor:text}
+  body.is-landing .lp-slider.is-dragging,body.is-landing .lp-slider.is-dragging *{cursor:grabbing}
+}
+.lp-trail{position:fixed;left:0;top:0;width:15px;height:15px;margin:-7px 0 0 -7px;z-index:9998;pointer-events:none;color:#8FB43A;opacity:0;will-change:transform,opacity}
+.lp-trail svg{display:block;width:100%;height:100%}
+.lp-stamp{position:fixed;z-index:9998;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;color:#6E8E2A}
+.lp-stamp svg{display:block;width:100%;height:100%}
+
+/* ---------- page-wide soft moving background (behind the transparent sections) ---------- */
+.lp-sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lp-sky .blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
+.lp-sky .blob.b1{width:46vw;height:46vw;left:-12vw;top:20vh;background:#E7F5C3;animation:lpDrift1 26s ease-in-out infinite alternate}
+.lp-sky .blob.b2{width:38vw;height:38vw;right:-10vw;top:-6vh;background:#EDF9D3;animation:lpDrift2 32s ease-in-out infinite alternate}
+.lp-sky .blob.b3{width:30vw;height:30vw;left:40vw;bottom:-14vw;background:#D5EF91;opacity:.28;animation:lpDrift1 38s ease-in-out infinite alternate-reverse}
+.lp-sky .paw{position:absolute;bottom:-60px;color:#AAB17E;opacity:0;animation:lpRiseUp linear infinite}
+.lp-sky .paw svg{display:block;width:100%;height:100%}
+@keyframes lpDrift1{to{transform:translate(14vw,-10vh) scale(1.15)}}
+@keyframes lpDrift2{to{transform:translate(-12vw,16vh) scale(.9)}}
+@keyframes lpRiseUp{0%{transform:translateY(0) rotate(var(--r,0deg));opacity:0}10%{opacity:var(--o,.12)}90%{opacity:var(--o,.12)}100%{transform:translateY(-115vh) rotate(calc(var(--r,0deg) + 40deg));opacity:0}}
+
+/* ---------- hero ---------- */
+.is-landing .hero{isolation:isolate}
+.lp-aurora{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lp-aurora i{position:absolute;border-radius:50%;filter:blur(60px)}
+.lp-aurora i:nth-child(1){width:540px;height:540px;right:-8%;top:-14%;background:#D5EF91;opacity:.7;animation:lpBlobA 16s ease-in-out infinite alternate}
+.lp-aurora i:nth-child(2){width:440px;height:440px;left:-10%;top:24%;background:#EBFAC9;opacity:.9;animation:lpBlobB 21s ease-in-out infinite alternate}
+.lp-aurora i:nth-child(3){width:340px;height:340px;left:38%;top:52%;background:#C2D87E;opacity:.38;animation:lpBlobC 25s ease-in-out infinite alternate}
+@keyframes lpBlobA{to{transform:translate(-120px,90px) scale(1.12)}}
+@keyframes lpBlobB{to{transform:translate(160px,-60px) scale(1.18)}}
+@keyframes lpBlobC{to{transform:translate(-140px,-80px) scale(.85)}}
+.lp-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+.is-landing .hero .container > div:first-child > *{animation:lpRise .9s var(--pp-ease) backwards}
+.is-landing .hero .container > div:first-child > :nth-child(1){animation-delay:.05s}
+.is-landing .hero .container > div:first-child > :nth-child(2){animation:none}
+.is-landing .hero .container > div:first-child > :nth-child(3){animation-delay:.55s}
+.is-landing .hero .container > div:first-child > :nth-child(4){animation-delay:.7s}
+.is-landing .hero .container > div:first-child > :nth-child(5){animation-delay:.85s}
+.is-landing .booking-bar{animation:lpRise .9s var(--pp-ease) 1s backwards}
+.hero-art > *{transform:translate3d(calc(var(--px,0) * var(--depth,0) * 1px),calc(var(--py,0) * var(--depth,0) * 1px),0);transition:transform .9s var(--pp-ease)}
+.hero-art > .arch{--depth:14;animation:lpPop 1.1s var(--pp-spring) .25s backwards}
+.hero-art > .arch-sm{--depth:30;animation:lpPop 1.1s var(--pp-spring) .45s backwards}
+.hero-art > .hero-cat{--depth:10;animation:lpPop 1.1s var(--pp-spring) .25s backwards}   /* v6.1 cat */
+.hero-art > .ring{--depth:42;animation:lpPop .9s var(--pp-spring) .6s backwards,lpTurn 26s linear infinite}
+.hero-art > .float{--depth:24;animation:lpPop .9s var(--pp-spring) .8s backwards,lpBob 5.5s ease-in-out 1.7s infinite}
+.hero-art > .float + .float{--depth:36;animation-delay:1s,2.4s}
+.hero-art .live::before{animation:lpPulse 1.8s ease-out infinite}
+@keyframes lpRise{from{opacity:0;transform:translateY(22px)}}
+@keyframes lpPop{from{opacity:0;scale:.7}}
+@keyframes lpBob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes lpTurn{to{rotate:1turn}}
+@keyframes lpPulse{0%{box-shadow:0 0 0 0 rgba(110,142,42,.6)}80%,100%{box-shadow:0 0 0 8px rgba(110,142,42,0)}}
+
+.lp-squig{position:relative;display:inline-block}
+.lp-squig svg{position:absolute;left:-2%;bottom:-.06em;width:104%;height:.3em;overflow:visible;pointer-events:none}
+.lp-squig path{fill:none;stroke:#C2D87E;stroke-width:5;stroke-linecap:round;stroke-dasharray:150;stroke-dashoffset:150;animation:lpDraw 1.3s var(--pp-ease) 1.1s forwards}
+@keyframes lpDraw{to{stroke-dashoffset:0}}
+
+/* words rise one after another (hero title + section titles) */
+.lp-w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .08em .14em 0;margin:0 -.08em -.14em 0}
+.lp-w > span{display:inline-block;transform:translateY(110%);transition:transform .9s var(--pp-ease);transition-delay:calc(var(--i,0) * 60ms + var(--lp-d,0ms))}
+.lp-words-in .lp-w > span{transform:none}
+
+/* ---------- generic scroll-triggered entrance ---------- */
+.lp-item{opacity:0;transform:translateY(28px) scale(.98);transition:opacity .75s var(--pp-ease),transform .85s var(--pp-ease);transition-delay:calc(var(--i,0) * 90ms)}
+.lp-item.lp-left{transform:translateX(-30px)}
+.lp-item.lp-pop{transform:scale(.86)}
+.lp-in .lp-item,.lp-item.lp-in{opacity:1;transform:none}
+.lp-clip{clip-path:inset(100% 0 0 0);transition:clip-path 1.2s var(--pp-ease)}
+.lp-in .lp-clip,.lp-clip.lp-in{clip-path:inset(-60px -60px -60px -60px)}
+.lp-spin-in{opacity:0;transform:rotate(-90deg) scale(.4);transition:opacity .6s ease .5s,transform 1s var(--pp-spring) .5s}
+.lp-in .lp-spin-in{opacity:1;transform:none}
+
+/* marquee leans while you scroll */
+.is-landing .marquee .track{transition:transform .4s var(--pp-ease)}
+
+/* ---------- 3D hover with light reflection (spa cards, bento) ---------- */
+/* (v6: [data-tilt] + .lp-glare moved to ui-v6.css) */
+.bento a[data-tilt]{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .6s var(--pp-ease),box-shadow .4s}
+.bento a[data-tilt].is-tilting{transition:transform .1s linear,box-shadow .4s}
+.bento a[data-tilt]:hover{box-shadow:0 26px 50px -26px rgba(20,21,15,.55)}
+.bento .go{transition:transform .35s var(--pp-spring)}
+.bento a:hover .go{transform:translateX(4px) rotate(-12deg)}
+
+/* ---------- spa packages: equal size, premium 3D cards ---------- */
+.lp-spa{position:relative}
+.lp-spa::before{content:"";position:absolute;left:50%;top:120px;width:min(900px,90vw);height:420px;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(213,239,145,.55),rgba(213,239,145,0));filter:blur(20px);z-index:-1;pointer-events:none}
+/* (v6: the spa card styles moved to ui-v6.css so the Spa page can use the same cards) */
+
+/* ---------- infinite product slider ---------- */
+.lp-products{overflow:hidden}
+.lp-slider{position:relative;margin-top:6px}
+.lp-stage{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 4px 26px}
+.lp-slide{flex:none;width:min(290px,74vw);scroll-snap-align:center}
+.lp-slide .product-card{height:100%;border-width:2px;box-sizing:border-box}
+.lp-slider.is-ready .lp-stage{position:relative;display:block;overflow:visible;padding:0;touch-action:pan-y;
+  -webkit-user-select:none;user-select:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+.lp-slider.is-ready .lp-slide{position:absolute;left:50%;top:18px;margin-left:calc(min(290px,74vw) / -2);will-change:transform,opacity;transform-origin:50% 55%}
+.lp-slider.is-ready .lp-slide img{-webkit-user-drag:none}
+.lp-slide.is-center .product-card{background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--lp-a),#6E8E2A,#D5EF91,#AAB17E,#C2D87E,#6E8E2A) border-box;
+  border-color:transparent;animation:lpBorder 6s linear infinite;box-shadow:0 34px 60px -30px rgba(78,102,28,.55)}
+.lp-slide:not(.is-center) .product-card{box-shadow:none}
+.lp-slide:not(.is-center) .product-card:hover{transform:none}
+.lp-ctrl{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px}
+.lp-arrow{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--text);display:inline-flex;align-items:center;justify-content:center;
+  transition:transform .25s var(--pp-spring),background-color .2s,border-color .2s;box-shadow:0 8px 18px -12px rgba(53,54,40,.35)}
+.lp-arrow:hover{border-color:#C2D87E;background:#F5F9EA;transform:translateY(-2px)}
+.lp-arrow:active{transform:scale(.92)}
+.lp-dots{display:flex;align-items:center;gap:7px;padding:0 6px}
+.lp-dot{position:relative;width:8px;height:8px;border-radius:99px;border:0;padding:0;background:#D5DDBF;overflow:hidden;transition:width .4s var(--pp-ease),background-color .3s}
+.lp-dot.on{width:30px;background:#D5DDBF}
+.lp-dot.on::after{content:"";position:absolute;inset:0;background:#6E8E2A;transform-origin:left;transform:scaleX(1)}
+.lp-slider.is-playing .lp-dot.on::after{animation:lpFill var(--lp-int,3800ms) linear forwards}
+@keyframes lpFill{from{transform:scaleX(0)}}
+.lp-pause{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;transition:transform .2s var(--pp-spring),color .2s}
+.lp-pause:hover{color:var(--text);transform:scale(1.06)}
+.lp-pause .i-play{display:none}
+.lp-slider.is-user-paused .lp-pause .i-play{display:block}
+.lp-slider.is-user-paused .lp-pause .i-pause{display:none}
+.lp-hint{display:block;text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+
+/* ---------- small extras ---------- */
+.is-landing .circles a .img-ph{transition:transform .5s var(--pp-spring),box-shadow .3s}
+.is-landing .circles a:hover .img-ph{transform:translateY(-6px) rotate(-3deg) scale(1.04);box-shadow:0 22px 40px -20px rgba(53,54,40,.45)}
+.is-landing .circles a b{transition:color .2s}
+.is-landing .circles a:hover b{color:var(--orange-text)}
+.is-landing .room-card{transition:transform .45s var(--pp-ease)}
+.is-landing .room-card:hover{transform:translateY(-6px)}
+.is-landing .gallery .img-ph{transition:transform .6s var(--pp-ease),box-shadow .4s,filter .4s}
+.is-landing .gallery .img-ph:hover{transform:scale(1.035) rotate(-.8deg);box-shadow:0 24px 44px -24px rgba(20,21,15,.5);filter:saturate(1.15)}
+.is-landing .howto li{transition:transform .35s var(--pp-ease)}
+.is-landing .howto li:hover{transform:translateX(6px)}
+.is-landing .howto li i{transition:transform .4s var(--pp-spring)}
+.is-landing .howto li:hover i{transform:scale(1.15) rotate(-6deg)}
+.is-landing .faq details{transition:box-shadow .3s,transform .3s var(--pp-ease)}
+.is-landing .faq details:hover{transform:translateX(4px)}
+.is-landing .faq details[open] > p{animation:lpRise .45s var(--pp-ease)}
+.is-landing .brands span{transition:transform .3s var(--pp-spring),color .2s,border-color .2s}
+.is-landing .brands span:hover{transform:translateY(-4px) scale(1.04);color:var(--orange-text)}
+.is-landing .rating-cards > div{transition:transform .35s var(--pp-spring)}
+.is-landing .rating-cards > div:hover{transform:translateY(-5px)}
+.is-landing .stats > div{transition:background-color .25s}
+.is-landing .stats > div:hover{background:#F7FAEE}
+.is-landing .cta{background-size:200% 200%;animation:lpCta 12s ease-in-out infinite}
+@keyframes lpCta{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.is-landing [data-slide]:not([hidden]){animation:lpRise .55s var(--pp-ease)}
+.lp-burst{position:fixed;z-index:9999;pointer-events:none;width:18px;height:18px;margin:-9px 0 0 -9px;color:#D5EF91}
+.lp-burst svg{display:block;width:100%;height:100%}
+
+@media (prefers-reduced-motion:reduce){
+  .lp-sky,.lp-canvas,.lp-trail,.lp-stamp,.lp-burst{display:none!important}
+  .lp-item,.lp-w > span,.lp-clip,.lp-spin-in{opacity:1!important;transform:none!important;clip-path:none!important}
+  .bento a[data-tilt]{transform:none!important}
+}
