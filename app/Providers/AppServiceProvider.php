@@ -10,17 +10,10 @@ use App\Models\ProductReview;
 use App\Models\RoomType;
 use App\Models\Service;
 use App\Models\SpaPackage;
-use App\Models\Order;
-use App\Models\Payment;
-use App\Observers\RealtimeObserver;
 use App\Services\CartService;
-use App\Support\Realtime;
-use Illuminate\Auth\Events\Login;
-use Illuminate\Notifications\Events\NotificationSent;
-use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,59 +21,14 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // One cart object per request (guest session cart or the customer's saved cart).
-        $this->app->scoped(CartService::class);
-
-        // Online payment gateway (config/payments.php → PAYMENT_DRIVER). Add a real gateway here later, e.g.
-        // 'dinger' => \App\Services\Payments\DingerGateway::class.
-        $this->app->bind(\App\Services\Payments\PaymentGateway::class, fn ($app) => $app->make(match (config('payments.driver')) {
-            'stripe' => \App\Services\Payments\StripeGateway::class,
-            default => \App\Services\Payments\PekoPaySandboxGateway::class,
-        }));
-        $this->app->singleton(\App\Services\Payments\Sandbox\PekoPaySandboxServer::class);
+        //
     }
 
     public function boot(): void
     {
-        // v3: own counter for "ask Peko Paw to unlock" (3 requests / 10 min per IP). A plain throttle:3,10 would share
-        // the per-IP counter with the sign-in form, so after 3 wrong passwords the request itself would be refused.
-        \Illuminate\Support\Facades\RateLimiter::for('unlock-request', fn (\Illuminate\Http\Request $r) =>
-            \Illuminate\Cache\RateLimiting\Limit::perMinutes(10, 3)->by('unlock|'.$r->ip()));
-        // v3 2FA code page: 10 tries a minute per IP (each code also dies after 5 wrong tries).
-        \Illuminate\Support\Facades\RateLimiter::for('two-factor', fn (\Illuminate\Http\Request $r) =>
-            \Illuminate\Cache\RateLimiting\Limit::perMinute(10)->by('2fa|'.$r->ip()));
-        // v3 forgot-password code page: 10 tries a minute per IP (each code also dies after 5 wrong tries).
-        \Illuminate\Support\Facades\RateLimiter::for('reset-code', fn (\Illuminate\Http\Request $r) =>
-            \Illuminate\Cache\RateLimiting\Limit::perMinute(10)->by('reset|'.$r->ip()));
-
-        Paginator::defaultView('partials.pagination');
-        Paginator::defaultSimpleView('partials.pagination');
-
-        // v2.2 real-time sync: every change to orders, bookings and payments becomes an event for the
-        // customer's open tabs and the admin panel (see app/Observers/RealtimeObserver.php).
-        Order::observe(RealtimeObserver::class);
-        Booking::observe(RealtimeObserver::class);
-        Payment::observe(RealtimeObserver::class);
-
-        // New in-app notice → pops up in the customer's open tabs and updates the bell, no refresh needed.
-        Event::listen(NotificationSent::class, function (NotificationSent $e) {
-            if ($e->channel === 'database' && $e->notifiable instanceof \App\Models\User) {
-                Realtime::toUser($e->notifiable->user_id, 'notification', ['notification_id' => $e->notification->id], 'n.'.$e->notification->id);
-            }
-        });
-
-        // v2.2 guest shopping: signing in / registering moves the guest cart into the customer's cart.
-        Event::listen(Login::class, function (Login $e) {
-            app(CartService::class)->mergeGuestCart($e->user);
-            if ($e->user instanceof \App\Models\User) {
-                $e->user->forceFill([
-                    'previous_login_at' => $e->user->last_login_at,
-                    'previous_login_ip' => $e->user->last_login_ip,
-                    'last_login_at' => now(),
-                    'last_login_ip' => request()->ip(),
-                ])->saveQuietly();
-            }
-        });
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
 
         // Home page data – loaded here so the page works whichever route/controller returns view('home').
         View::composer('home', function ($view) {
@@ -93,7 +41,9 @@ class AppServiceProvider extends ServiceProvider
                 $svc = app(\App\Services\BookingService::class);
                 for ($d = today(); $d->lte(today()->addDays(7)) && ! $nextSpa; $d = $d->copy()->addDay()) {
                     $first = $svc->spaStartTimes($d, $shortest)[0] ?? null;
-                    if ($first) $nextSpa = \Illuminate\Support\Carbon::parse($d->toDateString().' '.$first);
+                    if ($first) {
+                        $nextSpa = \Illuminate\Support\Carbon::parse($d->toDateString().' '.$first);
+                    }
                 }
             }
 
@@ -119,9 +69,16 @@ class AppServiceProvider extends ServiceProvider
                 'myPets' => Auth::check() ? Auth::user()->pets()->with('animalCategory')->get() : collect(),
             ]);
         });
+
         foreach ([ProductCategory::class, SpaPackage::class, Service::class, RoomType::class, \App\Models\Room::class, ProductReview::class, Pet::class] as $model) {
-            $model::saved(function () { Cache::forget('home:catalog'); Cache::forget('home:spa-shortest'); });
-            $model::deleted(function () { Cache::forget('home:catalog'); Cache::forget('home:spa-shortest'); });
+            $model::saved(function () {
+                Cache::forget('home:catalog');
+                Cache::forget('home:spa-shortest');
+            });
+            $model::deleted(function () {
+                Cache::forget('home:catalog');
+                Cache::forget('home:spa-shortest');
+            });
         }
 
         // Payment method choices (Admin → Payment methods): checkout, order re-payment and 30% deposit pages.
