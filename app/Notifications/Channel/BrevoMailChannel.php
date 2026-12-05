@@ -5,6 +5,7 @@ namespace App\Notifications\Channels;
 use App\Notifications\TwoFactorCode;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class BrevoMailChannel
 {
@@ -14,7 +15,17 @@ class BrevoMailChannel
             return;
         }
 
-        $apiKey = config('services.brevo.key') ?: env('BREVO_API_KEY');
+        $webhookUrl = config('services.gmail_webhook.url') ?: env('GMAIL_WEBHOOK_URL');
+        $secret = config('services.gmail_webhook.secret') ?: env('GMAIL_WEBHOOK_SECRET');
+
+        if (! $webhookUrl || ! $secret) {
+            Log::error('2FA Gmail webhook missing configuration', [
+                'has_url' => ! empty($webhookUrl),
+                'has_secret' => ! empty($secret),
+            ]);
+            throw new \RuntimeException('Gmail webhook URL or secret is not configured.');
+        }
+
         $minutes = (int) config('shop.security.two_factor_minutes', 10);
         $formattedCode = implode(' ', str_split($notification->code, 3));
         $ipLine = $notification->ip ? ' (sign-in from IP '.$notification->ip.')' : '';
@@ -26,26 +37,26 @@ class BrevoMailChannel
             .'<p>It works once, for '.e((string) $minutes).' minutes'.e($ipLine).'.</p>'
             .'<p>If you did not just sign in, someone knows your password – change it now in Admin → Profile → Security.</p>';
 
-        $response = Http::withHeaders([
-            'api-key' => $apiKey,
-            'accept' => 'application/json',
-        ])->timeout(15)->post('https://api.brevo.com/v3/smtp/email', [
-            'sender' => [
-                'name' => config('mail.from.name', 'Peko Paw'),
-                'email' => config('mail.from.address', 'choubraxy52@gmail.com'),
-            ],
-            'to' => [
-                [
-                    'email' => $notifiable->email,
-                    'name' => $notifiable->name ?? '',
-                ],
-            ],
+        $plainText = "Hello {$notifiable->name},\n\n"
+            ."Your Peko Paw admin sign-in code is: {$formattedCode}\n"
+            ."It works once, for {$minutes} minutes{$ipLine}.\n\n"
+            ."If you did not just sign in, someone knows your password – change it now in Admin -> Profile -> Security.";
+
+        $response = Http::timeout(25)->post($webhookUrl, [
+            'secret' => $secret,
+            'to' => $notifiable->email,
             'subject' => $subject,
-            'htmlContent' => $html,
+            'html' => $html,
+            'plainText' => $plainText,
+            'fromName' => config('mail.from.name', 'Peko Paw'),
         ]);
 
-        if ($response->failed()) {
-            throw new \RuntimeException('Brevo API mail error: '.$response->body());
+        if ($response->failed() || ! ($response->json('ok') ?? false)) {
+            Log::error('2FA Gmail webhook failed', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+            throw new \RuntimeException('Gmail webhook mail error: '.$response->body());
         }
     }
 }
